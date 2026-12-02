@@ -111,6 +111,18 @@ def write_selection(root, added, removed, dry):
         (root / SELECTION_FILE).write_text("\n".join(lines) + "\n")
 
 
+def is_pack_link(entry):
+    """True for links this script made, including ones left pointing at an old repo path."""
+    if not entry.is_symlink():
+        return False
+    target = os.readlink(entry)
+    if target.startswith(str(PACKS) + os.sep):
+        return True
+    # After the repo moves, old links are broken but keep the packs/<pack>/skills/<skill> shape.
+    parts = Path(target).parts
+    return not entry.exists() and len(parts) >= 4 and parts[-4] == "packs" and parts[-2] == "skills"
+
+
 def link_skills(root, active, packs, dry):
     dest_dirs = [root / ".claude" / "skills", root / ".agents" / "skills"]
     if (Path.home() / ".cursor").is_dir():
@@ -122,7 +134,7 @@ def link_skills(root, active, packs, dry):
         # Remove links to pack skills that are no longer active.
         if dest_dir.is_dir():
             for entry in dest_dir.iterdir():
-                if entry.is_symlink() and str(PACKS) in os.readlink(entry) and entry.name not in wanted:
+                if is_pack_link(entry) and (entry.name not in wanted or os.readlink(entry) != str(wanted[entry.name])):
                     print(f"  remove {entry.relative_to(root)}")
                     if not dry:
                         entry.unlink()
