@@ -66,6 +66,7 @@ To add a pack, create `packs/<name>/pack.json` with a `description`, `detect` ru
 - **Change a skill or rule:** edit it (here, or through the linked path), then commit and push.
 - **Add a skill:** create `skills/<name>/SKILL.md` for every project, or `packs/<pack>/skills/<name>/SKILL.md` for one platform. Run `./install.sh` (core) or `./project.py <project>` (pack), then commit.
 - **Remove a skill:** delete its folder and rerun `./install.sh`. That also cleans up the broken links.
+- **Moved the repo or a project:** skills are absolute links, so they break when a folder moves. Rerun `./install.sh`, then `./project.py <project>` in each project. Both replace links left at the old path.
 - **Another machine:** `git pull && ./install.sh`, then `./project.py <project>` in each project you work on.
 - **Upstream updates:** run `scripts/upstream-diff.sh pstack` (or `mattpocock`, or `tstack`), copy in what you want, and update the commit in `sources.json`.
 
