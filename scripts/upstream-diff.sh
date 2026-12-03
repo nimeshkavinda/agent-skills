@@ -20,7 +20,7 @@ for name in $(jq -r '.upstreams | keys[]' "$REPO/sources.json"); do
       echo "--- $skill: no longer upstream"
       continue
     fi
-    local_dir=$(ls -d "$REPO/skills/$skill" "$REPO"/packs/*/skills/"$skill" 2>/dev/null | head -1)
+    local_dir=$(ls -d "$REPO/skills/$skill" "$REPO"/packs/*/skills/"$skill" 2>/dev/null | head -1 || true)
     diff -ru "$local_dir" "$upstream_dir" >"$TMP/$skill.diff" || true
     if [[ -s "$TMP/$skill.diff" ]]; then
       echo "--- $skill: differs (local edits or upstream changes)"
