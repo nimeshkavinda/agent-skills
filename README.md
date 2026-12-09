@@ -29,6 +29,8 @@ The installer is safe to rerun. Anything it replaces goes to `~/.agent-skills-ba
 |---|---|---|
 | Claude Code | `~/.claude/skills/` | `~/.claude/CLAUDE.md` |
 | Codex, Gemini CLI, Copilot, OpenCode | `~/.agents/skills/` | `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md` |
+| Antigravity | `~/.gemini/config/skills/` | `~/.gemini/GEMINI.md` |
+| T3 Code (Antigravity) | `~/.t3/userdata/providers/antigravity/*/config/skills/` | `~/.gemini/GEMINI.md` (or provider `GEMINI.md`) |
 | Cursor | `~/.cursor/skills/` | paste `AGENTS.md` into Settings > Rules |
 | Claude.ai / desktop chat | upload a skill folder as a zip in Claude's skill settings | |
 

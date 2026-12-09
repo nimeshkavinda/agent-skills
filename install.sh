@@ -77,8 +77,23 @@ if has .codex; then
 fi
 
 if has .gemini; then
-  echo "Gemini CLI"
+  echo "Gemini CLI / Antigravity"
   link "$REPO/AGENTS.md" "$HOME/.gemini/GEMINI.md"
+  if has .gemini/config; then
+    link_skills "$HOME/.gemini/config/skills"
+  fi
+fi
+
+T3_DIR="${T3CODE_HOME:-$HOME/.t3}"
+if [[ -d "$T3_DIR/userdata/providers/antigravity" ]]; then
+  echo "T3 Code (Antigravity)"
+  for provider in "$T3_DIR/userdata/providers/antigravity"/*/; do
+    [[ -d "$provider" ]] || continue
+    link_skills "${provider%/}/config/skills"
+    if [[ ! -e "${provider%/}/GEMINI.md" && ! -L "${provider%/}/GEMINI.md" ]]; then
+      link "$REPO/AGENTS.md" "${provider%/}/GEMINI.md"
+    fi
+  done
 fi
 
 if has .cursor; then
