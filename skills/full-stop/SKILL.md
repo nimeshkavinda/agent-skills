@@ -20,6 +20,17 @@ Leave these for a separate explicit ask: merging, auto-merge, a merge queue, pus
 5. **Babysit** with the `babysit-pr` skill until the readiness check below passes. Stay with its watcher. If you end the turn while checks are pending, the work stops, because nobody will prompt you again.
 6. **Stop.** Leave the PR open. In T3 Code, call `unwatch_pull_request` before the handoff or a question.
 
+## WIP on pushback
+
+If the PR is open and the user pushes back in any way (disagrees with the approach, asks for changes, flags an issue, or questions the diff), mark the PR as WIP before you investigate, edit code, or reply:
+
+1. Convert it to a draft (`gh pr ready --undo` or your PR tool's draft action) and add a `WIP:` prefix to the title, unless it already has them.
+2. Confirm auto-merge is off and the PR is not in a merge queue.
+3. If the PR is already merged or closed, stop and report that.
+4. If you cannot make it a draft, still add the `WIP:` prefix, turn off auto-merge, and warn the user that the PR can still be merged.
+
+Keep the draft and the prefix while you discuss or iterate. Once the pushback is resolved and the new commits are pushed, remove the prefix and mark the PR ready (`gh pr ready`), so CI and review bots run on the new head before you stop. If you hand back with an open question or unresolved pushback, leave it as a WIP draft. Report each time you mark the PR WIP or ready.
+
 ## Readiness
 
 All of these are true on the latest commit:
@@ -30,11 +41,11 @@ All of these are true on the latest commit:
 - No human review still requests changes.
 - The branch is up to date with the default branch, and GitHub reports it mergeable.
 
-Fetch the target branch and read the live PR's head, base, checks, reviews, and mergeability before you call it ready. Confirm the PR is open, not a draft, and not set to merge on its own. Disable existing auto-merge and remove the PR from any merge queue before work begins, and check again before each push. If you cannot prevent automatic merging, report that and stop. If someone else already merged it, report that.
+Fetch the target branch and read the live PR's head, base, checks, reviews, and mergeability before you call it ready. Confirm the PR is open and not set to merge on its own. Disable existing auto-merge and remove the PR from any merge queue before work begins, and check again before each push. If you cannot prevent automatic merging, report that and stop. If someone else already merged it, report that.
 
-- **Ready:** the check above passes. Leave the PR open.
-- **Waiting for required approval:** human approval is the only remaining blocker. Say so.
-- **Blocked:** say what prevents readiness, what you tried, and what is needed.
+- **Ready:** the check above passes, and the PR is not a draft or marked `WIP:`. Leave the PR open.
+- **Waiting for required approval:** human approval is the only remaining blocker, and the PR is not a draft or marked `WIP:`. Say so.
+- **Blocked:** say what prevents readiness, what you tried, and what is needed. Keep the PR a WIP draft if pushback is unresolved.
 
 ## Asking
 
@@ -52,4 +63,4 @@ Decide everything else yourself, and list those decisions in the report. If no q
 
 ## Report
 
-Lead with the PR link and whether it is still open and unmerged. Then the final head SHA, the verdict (ready, waiting for approval, or blocked), the proof, the review outcome, the decisions you made, and any remaining risk.
+Lead with the PR link, whether it is still open and unmerged, and whether it is a WIP draft. Then the final head SHA, the verdict (ready, waiting for approval, or blocked), the proof, the review outcome, the decisions you made, and any remaining risk.
