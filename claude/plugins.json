@@ -6,15 +6,14 @@
     "github@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
-    "mattpocock-skills@claude-plugins-official": false,
-    "figma@claude-plugins-official": false,
-    "expo@claude-plugins-official": false,
-    "vercel@claude-plugins-official": false,
-    "supabase@claude-plugins-official": false
+    "mattpocock-skills@claude-plugins-official": false
   },
   "extraKnownMarketplaces": {
     "claude-plugins-official": {
-      "source": { "source": "github", "repo": "anthropics/claude-plugins-official" }
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
     }
   }
 }

@@ -2,16 +2,16 @@
 
 My AI setup in one place: global instructions plus the skills I want in every project, for any tool that reads Agent Skills (`SKILL.md` folders).
 
-The core has no platform in it. Anything tied to a platform or language (Supabase, Vercel, Expo, TypeScript) lives in a pack, and a pack is only turned on in projects that use it.
+The core has no vendor in it. Language skills live in packs that only turn on where the language is used. Provider tools (Supabase, Vercel, Sentry and so on) are never bundled: a project gets suggestions for the official ones that match it, and installs only what it picks.
 
 ## Layout
 
 - `AGENTS.md` holds global instructions: principles, security habits, git rules, writing rules.
 - `skills/` holds the core skills, one folder each. Some are mine, some are vendored from upstream (see `sources.json`).
-- `packs/<name>/` holds a platform pack: a `pack.json` (how to detect it, which Claude Code plugins it turns on) and optional `skills/`.
-- `claude/plugins.json` lists the Claude Code plugins to enable globally. It gets merged into `~/.claude/settings.json`. Pack plugins are listed as `false` so they only run where a pack turns them on.
+- `packs/<name>/` holds a language pack: a `pack.json` (how to detect it) and `skills/`.
+- `claude/plugins.json` lists the Claude Code plugins to enable globally. It gets merged into `~/.claude/settings.json`.
 - `install.sh` links the core into each tool it finds.
-- `project.py` turns on the right packs in one project.
+- `project.py` links a project's packs and suggests its provider tools. It's a link to `skills/project-tooling/scripts/project.py`, and `catalog.json` sits next to it.
 - `scripts/upstream-diff.sh` compares vendored skills with upstream.
 
 ## Set up a machine
@@ -36,37 +36,44 @@ The installer is safe to rerun. Anything it replaces goes to `~/.agent-skills-ba
 
 Each skill is linked into place, not copied. Editing a skill from any tool edits this repo.
 
-## Platform packs
+## Packs and provider suggestions
 
-Run this in a project (or pass its path) to turn on the packs it needs:
+The repo ships no vendor content. Two things cover project-specific needs:
+
+- **Packs** are language skills kept in this repo (`packs/<name>/`). They turn on by themselves in projects that use the language. Today there is one: `typescript`, detected by `tsconfig.json`.
+- **Provider suggestions** come from `skills/project-tooling/catalog.json`. It maps signals in a project (a dependency, a config file) to the official plugin or skills repo for that provider. Nothing is installed until you pick it.
+
+Run the script in a project, or pass its path:
 
 ```bash
 ~/Documents/Projects/agent-skills/project.py ~/Documents/Projects/my-app --dry-run
 ~/Documents/Projects/agent-skills/project.py ~/Documents/Projects/my-app
 ```
 
-It detects packs from the project's files, for example `@supabase/supabase-js` in a `package.json` turns on `supabase`. For each active pack it:
+It needs Python 3.11 or later. It reads `package.json`, `requirements*.txt` and `pyproject.toml` files up to four folders deep, then:
 
-- links the pack's skills into the project's `.claude/skills`, `.agents/skills` and `.cursor/skills`
-- turns on the pack's Claude Code plugins in `.claude/settings.local.json`
-- lists everything it created in `.git/info/exclude`, so the project's git status stays clean and teammates see nothing
+- links the skills of detected packs into the project's `.claude/skills`, `.agents/skills` and `.cursor/skills`, and lists the links in `.git/info/exclude`
+- prints each matching provider with its install commands, for example:
 
-Add a pack that isn't detected with `--add figma`, and turn off a detected one with `--remove vercel`. Both are saved in the project's `.agent-packs` file, also excluded from git. Rerun after pulling this repo or changing a project's dependencies. A skill the project already ships itself is left alone.
+```text
+  suggested (not installed by this script):
+    supabase: Supabase database, auth, storage and edge functions
+      plugin  claude plugin install supabase@claude-plugins-official --scope local
+      skills  npx skills add supabase/agent-skills
+```
 
-| Pack | Detected by | Gives |
-|---|---|---|
-| `typescript` | `tsconfig.json` | `typescript-best-practices` skill |
-| `supabase` | `@supabase/supabase-js`, `@supabase/ssr`, `supabase/config.toml` | `supabase-safety` skill, Supabase plugin |
-| `vercel` | `vercel.json`, `vercel.ts`, `.vercel/project.json` | Vercel plugin |
-| `expo` | `expo` dependency | Expo plugin |
-| `figma` | not detected, use `--add figma` | Figma plugin |
+`--scope local` turns the plugin on for that project only. Use the `npx skills` line for agents other than Claude Code.
 
-To add a pack, create `packs/<name>/pack.json` with a `description`, `detect` rules (`{"file": "path"}` or `{"dependency": "npm-name"}`), optional `plugins`, and optional `skills/`.
+Or ask your agent to set the project up. The `project-tooling` skill runs the script, looks for providers the catalog misses with `find-skills`, and installs what you choose.
+
+Turn a pack on or off by hand with `--add typescript` or `--remove typescript`. The choice is saved in the project's `.agent-packs` file, which is also excluded from git. Rerun after pulling this repo or changing a project's dependencies. A skill the project already ships itself is left alone.
+
+To add a provider, add an entry to `catalog.json` with a `description`, `detect` rules (`{"dependency": "name"}` or `{"file": "path"}`, both accept `*`), and a `plugin` id, a `skills` repo, or both. To add a language pack, create `packs/<name>/pack.json` with a `description` and `detect` rules, plus `skills/`.
 
 ## Day to day
 
 - **Change a skill or rule:** edit it (here, or through the linked path), then commit and push.
-- **Add a skill:** create `skills/<name>/SKILL.md` for every project, or `packs/<pack>/skills/<name>/SKILL.md` for one platform. Run `./install.sh` (core) or `./project.py <project>` (pack), then commit.
+- **Add a skill:** create `skills/<name>/SKILL.md` for every project, or `packs/<pack>/skills/<name>/SKILL.md` for one language. Run `./install.sh` (core) or `./project.py <project>` (pack), then commit.
 - **Remove a skill:** delete its folder and rerun `./install.sh`. That also cleans up the broken links.
 - **Moved the repo or a project:** skills are absolute links, so they break when a folder moves. Rerun `./install.sh`, then `./project.py <project>` in each project. Both replace links left at the old path.
 - **Another machine:** `git pull && ./install.sh`, then `./project.py <project>` in each project you work on.
@@ -95,6 +102,7 @@ To add a pack, create `packs/<name>/pack.json` with a `description`, `detect` ru
 | `writing-for-agents` | Matt Pocock | Editing skills, `AGENTS.md`, `CLAUDE.md` |
 | `git-guardrails-claude-code` | Matt Pocock | Hooks that block destructive git commands |
 | `improve-codebase-architecture`, `codebase-design`, `domain-modeling` | Matt Pocock | Architecture reviews and module design |
+| `project-tooling` | mine | Suggesting and installing the provider tools a project needs |
 | `find-skills` | vercel-labs | Finding installable skills |
 | `babysit-pr` | tstack | Watching a PR through CI and review bots, and fixing real findings |
 | `modernize` | tstack | Rebasing an old PR, or deciding it should be reworked or closed |
