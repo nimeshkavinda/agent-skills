@@ -7,6 +7,7 @@ The core has no vendor in it. Language skills live in packs that only turn on wh
 ## Layout
 
 - `AGENTS.md` holds global instructions: principles, security habits, git rules, writing rules.
+- `WORKFLOW.md` says which skill to use when, from a new BMAD project through each story to the PR.
 - `skills/` holds the core skills, one folder each. Some are mine, some are vendored from upstream (see `sources.json`).
 - `packs/<name>/` holds a language pack: a `pack.json` (how to detect it) and `skills/`.
 - `claude/plugins.json` lists the Claude Code plugins to enable globally. It gets merged into `~/.claude/settings.json`.
