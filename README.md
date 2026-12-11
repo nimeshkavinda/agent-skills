@@ -7,7 +7,6 @@ The core has no vendor in it. Language skills live in packs that only turn on wh
 ## Layout
 
 - `AGENTS.md` holds global instructions: principles, security habits, git rules, writing rules.
-- `WORKFLOW.md` says which skill to use when, from a new BMAD project through each story to the PR.
 - `skills/` holds the core skills, one folder each. Some are mine, some are vendored from upstream (see `sources.json`).
 - `packs/<name>/` holds a language pack: a `pack.json` (how to detect it) and `skills/`.
 - `claude/plugins.json` lists the Claude Code plugins to enable globally. It gets merged into `~/.claude/settings.json`.
@@ -18,8 +17,8 @@ The core has no vendor in it. Language skills live in packs that only turn on wh
 ## Set up a machine
 
 ```bash
-git clone https://github.com/nimeshkavinda/agent-skills.git ~/Documents/Projects/agent-skills
-cd ~/Documents/Projects/agent-skills
+git clone https://github.com/nimeshkavinda/agent-skills.git ~/Documents/Code/agent-skills
+cd ~/Documents/Code/agent-skills
 ./install.sh --dry-run
 ./install.sh
 ```
@@ -47,8 +46,8 @@ The repo ships no vendor content. Two things cover project-specific needs:
 Run the script in a project, or pass its path:
 
 ```bash
-~/Documents/Projects/agent-skills/project.py ~/Documents/Projects/my-app --dry-run
-~/Documents/Projects/agent-skills/project.py ~/Documents/Projects/my-app
+~/Documents/Code/agent-skills/project.py ~/Documents/Code/my-app --dry-run
+~/Documents/Code/agent-skills/project.py ~/Documents/Code/my-app
 ```
 
 It needs Python 3.11 or later. It reads `package.json`, `requirements*.txt` and `pyproject.toml` files up to four folders deep, then:
@@ -70,6 +69,16 @@ Or ask your agent to set the project up. The `project-tooling` skill runs the sc
 Turn a pack on or off by hand with `--add typescript` or `--remove typescript`. The choice is saved in the project's `.agent-packs` file, which is also excluded from git. Rerun after pulling this repo or changing a project's dependencies. A skill the project already ships itself is left alone.
 
 To add a provider, add an entry to `catalog.json` with a `description`, `detect` rules (`{"dependency": "name"}` or `{"file": "path"}`, both accept `*`), and a `plugin` id, a `skills` repo, or both. To add a language pack, create `packs/<name>/pack.json` with a `description` and `detect` rules, plus `skills/`.
+
+## Working in a project
+
+Type `/workflow` in any project. The `workflow` skill checks where the project is and names the next step and the skill that runs it:
+
+- **New project:** it asks whether BMAD is worth it. The test is whether you'll open the project again more than about three sessions from now. Then it walks either BMAD's planning tracks or the plain loop.
+- **BMAD project** (has `_bmad/`): BMAD owns planning and each story's build. The global skills handle cleanup, review, the PR and sessions.
+- **No BMAD:** plan with `grill-me`, build with `tdd`, then run `deslop`, `/code-review` and `full-stop`. Decisions go into a glossary, ADRs or `AGENTS.md`, because no planning documents hold them.
+
+Where BMAD and a global skill cover the same job, the skill's overlap table says which to use. Agents also load the skill on their own when a project starts or when they're choosing between skills.
 
 ## Day to day
 
@@ -103,6 +112,7 @@ To add a provider, add an entry to `catalog.json` with a `description`, `detect`
 | `writing-for-agents` | Matt Pocock | Editing skills, `AGENTS.md`, `CLAUDE.md` |
 | `git-guardrails-claude-code` | Matt Pocock | Hooks that block destructive git commands |
 | `improve-codebase-architecture`, `codebase-design`, `domain-modeling` | Matt Pocock | Architecture reviews and module design |
+| `workflow` | mine | Which skill to use at each step, with and without BMAD. Run `/workflow` in a project for the next step |
 | `project-tooling` | mine | Suggesting and installing the provider tools a project needs |
 | `find-skills` | vercel-labs | Finding installable skills |
 | `babysit-pr` | tstack | Watching a PR through CI and review bots, and fixing real findings |
