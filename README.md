@@ -1,8 +1,8 @@
 # agent-skills
 
-My AI setup in one place: global instructions plus the skills I want in every project, for any tool that reads Agent Skills (`SKILL.md` folders).
+My AI setup in one place: global instructions plus the skills I want in every project, for any tool that reads Agent Skills (`SKILL.md` folders). Type `/workflow` in a project to get the next step, with or without BMAD.
 
-The core has no vendor in it. Language skills live in packs that only turn on where the language is used. Provider tools (Supabase, Vercel, Sentry and so on) are never bundled: a project gets suggestions for the official ones that match it, and installs only what it picks.
+The core names no platform or provider. Language skills live in packs that turn on only where the language is used. Provider tools (Supabase, Vercel, Sentry and so on) are never bundled. A project gets suggestions for the official ones that match it and installs only what it picks. The only plugins on everywhere are general-purpose ones like GitHub and Playwright.
 
 ## Layout
 
@@ -30,7 +30,7 @@ The installer is safe to rerun. Anything it replaces goes to `~/.agent-skills-ba
 | Claude Code | `~/.claude/skills/` | `~/.claude/CLAUDE.md` |
 | Codex, Gemini CLI, Copilot, OpenCode | `~/.agents/skills/` | `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md` |
 | Antigravity | `~/.gemini/config/skills/` | `~/.gemini/GEMINI.md` |
-| T3 Code (Antigravity) | `~/.t3/userdata/providers/antigravity/*/config/skills/` | `~/.gemini/GEMINI.md` (or provider `GEMINI.md`) |
+| T3 Code (Antigravity) | `~/.t3/userdata/providers/antigravity/<id>/config/skills/`, one folder per provider | each provider's `GEMINI.md`. The installer links `AGENTS.md` there if it's missing and leaves an existing one alone, such as T3's own link to `~/.gemini/GEMINI.md` |
 | Cursor | `~/.cursor/skills/` | paste `AGENTS.md` into Settings > Rules |
 | Claude.ai / desktop chat | upload a skill folder as a zip in Claude's skill settings | |
 
