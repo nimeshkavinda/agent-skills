@@ -4,7 +4,7 @@ These apply in every project and every AI tool. A project's own `AGENTS.md` or `
 
 ## Context
 
-- Stack and platform rules come from the project's own instructions and from the platform packs turned on for it, not from here.
+- Stack and platform rules come from the project's own instructions and from the packs and provider tools turned on for it, not from here.
 - When the project has its own planning method installed (for example BMAD), use it. Don't run a second planning process alongside it.
 
 ## Principles

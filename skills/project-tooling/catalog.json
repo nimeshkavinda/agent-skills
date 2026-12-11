@@ -1,0 +1,125 @@
+{
+  "_note": "Provider tools to suggest when a project uses them. Nothing here is installed until the user picks it. 'plugin' is a Claude Code plugin id; 'skills' is a repo for 'npx skills add'. Detect rules: {\"dependency\": name} matches npm and Python dependencies, {\"file\": path} matches a file anywhere in the project. Both accept * wildcards.",
+  "providers": {
+    "supabase": {
+      "description": "Supabase database, auth, storage and edge functions",
+      "detect": [{ "dependency": "@supabase/*" }, { "dependency": "supabase" }, { "file": "supabase/config.toml" }],
+      "plugin": "supabase@claude-plugins-official",
+      "skills": "supabase/agent-skills"
+    },
+    "neon": {
+      "description": "Neon serverless Postgres",
+      "detect": [{ "dependency": "@neondatabase/*" }],
+      "plugin": "neon@claude-plugins-official",
+      "skills": "neondatabase/agent-skills"
+    },
+    "prisma": {
+      "description": "Prisma ORM schemas and migrations",
+      "detect": [{ "dependency": "prisma" }, { "dependency": "@prisma/client" }, { "file": "schema.prisma" }],
+      "plugin": "prisma@claude-plugins-official",
+      "skills": "prisma/skills"
+    },
+    "mongodb": {
+      "description": "MongoDB and Atlas",
+      "detect": [{ "dependency": "mongodb" }, { "dependency": "mongoose" }, { "dependency": "pymongo" }],
+      "plugin": "mongodb@claude-plugins-official"
+    },
+    "firebase": {
+      "description": "Firebase and Firestore",
+      "detect": [{ "dependency": "firebase" }, { "dependency": "firebase-admin" }, { "file": "firebase.json" }],
+      "plugin": "firebase@claude-plugins-official"
+    },
+    "vercel": {
+      "description": "Vercel deploys, env vars and platform products",
+      "detect": [{ "file": "vercel.json" }, { "file": "vercel.ts" }, { "file": ".vercel/project.json" }],
+      "plugin": "vercel@claude-plugins-official"
+    },
+    "cloudflare": {
+      "description": "Cloudflare Workers, D1, R2 and KV",
+      "detect": [{ "dependency": "wrangler" }, { "file": "wrangler.toml" }, { "file": "wrangler.json" }, { "file": "wrangler.jsonc" }],
+      "plugin": "cloudflare@claude-plugins-official",
+      "skills": "cloudflare/skills"
+    },
+    "netlify": {
+      "description": "Netlify deploys and functions",
+      "detect": [{ "file": "netlify.toml" }],
+      "plugin": "netlify-skills@claude-plugins-official"
+    },
+    "railway": {
+      "description": "Railway deploys",
+      "detect": [{ "file": "railway.json" }, { "file": "railway.toml" }],
+      "plugin": "railway@claude-plugins-official"
+    },
+    "render": {
+      "description": "Render deploys",
+      "detect": [{ "file": "render.yaml" }],
+      "plugin": "render@claude-plugins-official"
+    },
+    "expo": {
+      "description": "Expo, EAS and React Native",
+      "detect": [{ "dependency": "expo" }],
+      "plugin": "expo@claude-plugins-official",
+      "skills": "expo/skills"
+    },
+    "react": {
+      "description": "React and React Native performance and composition guides from Vercel",
+      "detect": [{ "dependency": "react" }],
+      "skills": "vercel-labs/agent-skills"
+    },
+    "sentry": {
+      "description": "Sentry errors, traces and logs",
+      "detect": [{ "dependency": "@sentry/*" }, { "dependency": "sentry-sdk" }],
+      "plugin": "sentry@claude-plugins-official"
+    },
+    "posthog": {
+      "description": "PostHog analytics and feature flags",
+      "detect": [{ "dependency": "posthog-*" }, { "dependency": "posthog" }],
+      "plugin": "posthog@claude-plugins-official"
+    },
+    "stripe": {
+      "description": "Stripe payments",
+      "detect": [{ "dependency": "stripe" }, { "dependency": "@stripe/*" }],
+      "plugin": "stripe@claude-plugins-official"
+    },
+    "resend": {
+      "description": "Resend email",
+      "detect": [{ "dependency": "resend" }],
+      "plugin": "resend@claude-plugins-official"
+    },
+    "figma": {
+      "description": "Figma design-to-code and Code Connect",
+      "detect": [{ "dependency": "@figma/*" }, { "file": "figma.config.json" }],
+      "plugin": "figma@claude-plugins-official"
+    },
+    "terraform": {
+      "description": "Terraform infrastructure",
+      "detect": [{ "file": "*.tf" }],
+      "plugin": "terraform@claude-plugins-official"
+    },
+    "typescript-lsp": {
+      "description": "TypeScript language server, for go-to-definition and type errors (needs typescript-language-server installed)",
+      "detect": [{ "file": "tsconfig.json" }],
+      "plugin": "typescript-lsp@claude-plugins-official"
+    },
+    "pyright-lsp": {
+      "description": "Python language server (needs pyright installed)",
+      "detect": [{ "file": "pyproject.toml" }, { "file": "requirements*.txt" }],
+      "plugin": "pyright-lsp@claude-plugins-official"
+    },
+    "gopls-lsp": {
+      "description": "Go language server (needs gopls installed)",
+      "detect": [{ "file": "go.mod" }],
+      "plugin": "gopls-lsp@claude-plugins-official"
+    },
+    "rust-analyzer-lsp": {
+      "description": "Rust language server (needs rust-analyzer installed)",
+      "detect": [{ "file": "Cargo.toml" }],
+      "plugin": "rust-analyzer-lsp@claude-plugins-official"
+    },
+    "swift-lsp": {
+      "description": "Swift language server (needs sourcekit-lsp, part of Xcode)",
+      "detect": [{ "file": "Package.swift" }],
+      "plugin": "swift-lsp@claude-plugins-official"
+    }
+  }
+}
