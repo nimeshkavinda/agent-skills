@@ -39,7 +39,7 @@ Ask the operator one question: will they open this again more than about three s
 3. Pick a track with the operator.
    - **Small or throwaway** (an assignment, a weekend tool): `bmad-forge-idea`, then `bmad-spec`. The spec can split itself into stories.
    - **Real product:** `bmad-forge-idea`, `bmad-product-brief`, `bmad-prd`, `bmad-ux` if it has a UI, `bmad-architecture`, `bmad-create-epics-and-stories`, then `bmad-sprint-planning`.
-4. Once architecture has picked the stack, run `~/Documents/Code/agent-skills/project.py .`, then `project-tooling` to suggest provider plugins and MCP servers. Before this there are no providers to suggest.
+4. Once architecture has picked the stack, run `project-tooling` to link language packs and suggest provider plugins and MCP servers. Before this there are no providers to suggest.
 5. Run `bmad-project-context` once. The project's `AGENTS.md` block wins over the global rules where they disagree.
 6. As soon as something runs, run `create-verification-skill` once. Its `verify` skill is what "prove it works" means from then on.
 
@@ -59,7 +59,7 @@ After each epic, run `bmad-retrospective`. When the plan changes mid-sprint, run
 
 The plan lives in the conversation, not in planning documents, so what's worth keeping has to be written down on purpose.
 
-1. **Orient.** `how` for code you don't know. `catch-up` for a thread left days ago, `takeover` for another agent's PR, branch or thread. Run `~/Documents/Code/agent-skills/project.py .` and `project-tooling` once per project.
+1. **Orient.** `how` for code you don't know. `catch-up` for a thread left days ago, `takeover` for another agent's PR, branch or thread. Run `project-tooling` once per project.
 2. **Plan.** `grilling` for anything beyond a small change. `prototype` for a design question. `research` when the plan rests on facts not yet checked.
 3. **Build.** `tdd` for testable logic, `diagnosing-bugs` when something breaks.
 4. **Prove.** If the operator will work in this repo again, run `create-verification-skill` once and use its `verify` skill. Otherwise run the real feature and read the result.

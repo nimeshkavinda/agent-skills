@@ -89,7 +89,13 @@ if [[ -d "$T3_DIR/userdata/providers/antigravity" ]]; then
   echo "T3 Code (Antigravity)"
   for provider in "$T3_DIR/userdata/providers/antigravity"/*/; do
     [[ -d "$provider" ]] || continue
-    link_skills "${provider%/}/config/skills"
+    # T3 gives each Antigravity provider its own config home. Point its skills
+    # folder at Antigravity's, as T3 already does for GEMINI.md and mcp_config.json.
+    if has .gemini/config; then
+      link "$HOME/.gemini/config/skills" "${provider%/}/config/skills"
+    else
+      link_skills "${provider%/}/config/skills"
+    fi
     if [[ ! -e "${provider%/}/GEMINI.md" && ! -L "${provider%/}/GEMINI.md" ]]; then
       link "$REPO/AGENTS.md" "${provider%/}/GEMINI.md"
     fi
