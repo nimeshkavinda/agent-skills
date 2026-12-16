@@ -1,13 +1,13 @@
 # agent-skills
 
-My AI setup in one place: global instructions plus the skills I want in every project, for any tool that reads Agent Skills (`SKILL.md` folders). Type `/workflow` in a project to get the next step, with or without BMAD.
+An AI coding setup in one place: global instructions plus a core set of skills for every project, for any tool that reads Agent Skills (`SKILL.md` folders). Type `/workflow` in a project to get the next step, with or without BMAD.
 
 The core names no platform or provider. Language skills live in packs that turn on only where the language is used. Provider tools (Supabase, Vercel, Sentry and so on) are never bundled. A project gets suggestions for the official ones that match it and installs only what it picks. The only plugins on everywhere are general-purpose ones like GitHub and Playwright.
 
 ## Layout
 
 - `AGENTS.md` holds global instructions: principles, security habits, git rules, writing rules.
-- `skills/` holds the core skills, one folder each. Some are mine, some are vendored from upstream (see `sources.json`).
+- `skills/` holds the core skills, one folder each. Some are written for this repo, some are vendored from upstream (see `sources.json`).
 - `packs/<name>/` holds a language pack: a `pack.json` (how to detect it) and `skills/`.
 - `claude/plugins.json` lists the Claude Code plugins to enable globally. It gets merged into `~/.claude/settings.json`.
 - `install.sh` links the core into each tool it finds.
@@ -17,8 +17,8 @@ The core names no platform or provider. Language skills live in packs that turn 
 ## Set up a machine
 
 ```bash
-git clone https://github.com/nimeshkavinda/agent-skills.git ~/Documents/Code/agent-skills
-cd ~/Documents/Code/agent-skills
+git clone https://github.com/nimeshkavinda/agent-skills.git
+cd agent-skills
 ./install.sh --dry-run
 ./install.sh
 ```
@@ -30,9 +30,8 @@ The installer is safe to rerun. Anything it replaces goes to `~/.agent-skills-ba
 | Claude Code | `~/.claude/skills/` | `~/.claude/CLAUDE.md` |
 | Codex, Gemini CLI, Copilot, OpenCode | `~/.agents/skills/` | `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md` |
 | Antigravity | `~/.gemini/config/skills/` | `~/.gemini/GEMINI.md` |
-| T3 Code (Antigravity) | `~/.t3/userdata/providers/antigravity/<id>/config/skills/`, one folder per provider | each provider's `GEMINI.md`. The installer links `AGENTS.md` there if it's missing and leaves an existing one alone, such as T3's own link to `~/.gemini/GEMINI.md` |
+| T3 Code (Antigravity) | each provider's `config/skills/` links to `~/.gemini/config/skills/` | each provider's `GEMINI.md`, which T3 already links to `~/.gemini/GEMINI.md`. The installer links `AGENTS.md` there only if it's missing |
 | Cursor | `~/.cursor/skills/` | paste `AGENTS.md` into Settings > Rules |
-| Claude.ai / desktop chat | upload a skill folder as a zip in Claude's skill settings | |
 
 Each skill is linked into place, not copied. Editing a skill from any tool edits this repo.
 
@@ -40,14 +39,14 @@ Each skill is linked into place, not copied. Editing a skill from any tool edits
 
 The repo ships no vendor content. Two things cover project-specific needs:
 
-- **Packs** are language skills kept in this repo (`packs/<name>/`). They turn on by themselves in projects that use the language. Today there is one: `typescript`, detected by `tsconfig.json`.
+- **Packs** are language skills kept in this repo (`packs/<name>/`). They turn on by themselves in projects that use the language. Today there is one: [`typescript`](packs/typescript/skills/typescript-best-practices/SKILL.md), detected by `tsconfig.json`.
 - **Provider suggestions** come from `skills/project-tooling/catalog.json`. It maps signals in a project (a dependency, a config file) to the official plugin or skills repo for that provider. Nothing is installed until you pick it.
 
-Run the script in a project, or pass its path:
+From the repo folder, pass the project's path:
 
 ```bash
-~/Documents/Code/agent-skills/project.py ~/Documents/Code/my-app --dry-run
-~/Documents/Code/agent-skills/project.py ~/Documents/Code/my-app
+./project.py path/to/my-app --dry-run
+./project.py path/to/my-app
 ```
 
 It needs Python 3.11 or later. It reads `package.json`, `requirements*.txt` and `pyproject.toml` files up to four folders deep, then:
@@ -93,32 +92,32 @@ Where BMAD and a global skill cover the same job, the skill's overlap table says
 
 | Skill | From | Use it for |
 |---|---|---|
-| `unslop` | pstack | Cleaning AI tells out of any prose meant for people |
-| `correct` | pstack | Making a repeated agent mistake impossible (types, lint, test) |
-| `deslop` | pstack | Removing AI code slop from a branch before commit |
-| `thermo-nuclear-review` | pstack | Deep security and correctness audit of a branch |
-| `create-verification-skill` | pstack | Generating a project `verify` skill that drives the real app |
-| `how` | pstack | "How does X work" walkthroughs |
-| `ketchup` | pstack | What changed in this chat since your last message |
-| `bro` | pstack | Restating the last reply in plain words, no jargon |
-| `diagnosing-bugs` | Matt Pocock | Hard bugs and perf regressions |
-| `tdd` | Matt Pocock | Test-first work |
-| `grilling` | Matt Pocock | Stress-testing a plan |
-| `pr` | Matt Pocock | Writing PR descriptions |
-| `wizard` | Matt Pocock | Interactive scripts for steps only a human can do (dashboards, secrets) |
-| `prototype` | Matt Pocock | Throwaway sketches to settle a design question |
-| `handoff` | Matt Pocock | Writing a handoff doc for the next session |
-| `research` | Matt Pocock | Researching from primary sources into a Markdown file |
-| `writing-for-agents` | Matt Pocock | Editing skills, `AGENTS.md`, `CLAUDE.md` |
-| `git-guardrails-claude-code` | Matt Pocock | Hooks that block destructive git commands |
-| `improve-codebase-architecture`, `codebase-design`, `domain-modeling` | Matt Pocock | Architecture reviews and module design |
-| `workflow` | mine | Which skill to use at each step, with and without BMAD. Run `/workflow` in a project for the next step |
-| `project-tooling` | mine | Suggesting and installing the provider tools a project needs |
-| `find-skills` | vercel-labs | Finding installable skills |
-| `babysit-pr` | tstack | Watching a PR through CI and review bots, and fixing real findings |
-| `modernize` | tstack | Rebasing an old PR, or deciding it should be reworked or closed |
-| `leaving-pr-comments` | tstack | Formatting comments an agent posts on your behalf |
-| `council` | tstack | Review by models from other providers in rounds: one reviewer by default, three with scores for risky changes. Merges tstack's `council` and `sol-loop` |
-| `takeover` | tstack | Finishing another agent's PR, branch or thread while keeping its authors' credit |
-| `catch-up` | tstack | Reopening a thread left for days: drop it, or rebase it and say what's left |
-| `full-stop` | tstack | Taking a change to a ready PR and stopping before merge |
+| [`unslop`](skills/unslop/SKILL.md) | pstack | Cleaning AI tells out of any prose meant for people |
+| [`correct`](skills/correct/SKILL.md) | pstack | Making a repeated agent mistake impossible (types, lint, test) |
+| [`deslop`](skills/deslop/SKILL.md) | pstack | Removing AI code slop from a branch before commit |
+| [`thermo-nuclear-review`](skills/thermo-nuclear-review/SKILL.md) | pstack | Deep security and correctness audit of a branch |
+| [`create-verification-skill`](skills/create-verification-skill/SKILL.md) | pstack | Generating a project `verify` skill that drives the real app |
+| [`how`](skills/how/SKILL.md) | pstack | "How does X work" walkthroughs |
+| [`ketchup`](skills/ketchup/SKILL.md) | pstack | What changed in this chat since your last message |
+| [`bro`](skills/bro/SKILL.md) | pstack | Restating the last reply in plain words, no jargon |
+| [`diagnosing-bugs`](skills/diagnosing-bugs/SKILL.md) | Matt Pocock | Hard bugs and perf regressions |
+| [`tdd`](skills/tdd/SKILL.md) | Matt Pocock | Test-first work |
+| [`grilling`](skills/grilling/SKILL.md) | Matt Pocock | Stress-testing a plan |
+| [`pr`](skills/pr/SKILL.md) | Matt Pocock | Writing PR descriptions |
+| [`wizard`](skills/wizard/SKILL.md) | Matt Pocock | Interactive scripts for steps only a human can do (dashboards, secrets) |
+| [`prototype`](skills/prototype/SKILL.md) | Matt Pocock | Throwaway sketches to settle a design question |
+| [`handoff`](skills/handoff/SKILL.md) | Matt Pocock | Writing a handoff doc for the next session |
+| [`research`](skills/research/SKILL.md) | Matt Pocock | Researching from primary sources into a Markdown file |
+| [`writing-for-agents`](skills/writing-for-agents/SKILL.md) | Matt Pocock | Editing skills, `AGENTS.md`, `CLAUDE.md` |
+| [`git-guardrails-claude-code`](skills/git-guardrails-claude-code/SKILL.md) | Matt Pocock | Hooks that block destructive git commands |
+| [`improve-codebase-architecture`](skills/improve-codebase-architecture/SKILL.md), [`codebase-design`](skills/codebase-design/SKILL.md), [`domain-modeling`](skills/domain-modeling/SKILL.md) | Matt Pocock | Architecture reviews and module design |
+| [`workflow`](skills/workflow/SKILL.md) | this repo | Which skill to use at each step, with and without BMAD. Run `/workflow` in a project for the next step |
+| [`project-tooling`](skills/project-tooling/SKILL.md) | this repo | Suggesting and installing the provider tools a project needs |
+| [`find-skills`](skills/find-skills/SKILL.md) | vercel-labs | Finding installable skills |
+| [`babysit-pr`](skills/babysit-pr/SKILL.md) | tstack | Watching a PR through CI and review bots, and fixing real findings |
+| [`modernize`](skills/modernize/SKILL.md) | tstack | Rebasing an old PR, or deciding it should be reworked or closed |
+| [`leaving-pr-comments`](skills/leaving-pr-comments/SKILL.md) | tstack | Formatting comments an agent posts on your behalf |
+| [`council`](skills/council/SKILL.md) | tstack | Review by models from other providers in rounds: one reviewer by default, three with scores for risky changes. Merges tstack's `council` and `sol-loop` |
+| [`takeover`](skills/takeover/SKILL.md) | tstack | Finishing another agent's PR, branch or thread while keeping its authors' credit |
+| [`catch-up`](skills/catch-up/SKILL.md) | tstack | Reopening a thread left for days: drop it, or rebase it and say what's left |
+| [`full-stop`](skills/full-stop/SKILL.md) | tstack | Taking a change to a ready PR and stopping before merge |
