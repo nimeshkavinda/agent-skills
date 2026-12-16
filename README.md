@@ -76,7 +76,7 @@ Type `/workflow` in any project. The `workflow` skill checks where the project i
 
 - **New project:** it asks whether BMAD is worth it. The test is whether you'll open the project again more than about three sessions from now. Then it walks either BMAD's planning tracks or the plain loop.
 - **BMAD project** (has `_bmad/`): BMAD owns planning and each story's build. The global skills handle cleanup, review, the PR and sessions.
-- **No BMAD:** plan with `grill-me`, build with `tdd`, then run `deslop`, `/code-review` and `full-stop`. Decisions go into a glossary, ADRs or `AGENTS.md`, because no planning documents hold them.
+- **No BMAD:** plan with `grilling`, build with `tdd`, then run `deslop`, `council` and `full-stop`. Decisions go into a glossary, ADRs or `AGENTS.md`, because no planning documents hold them.
 
 Where BMAD and a global skill cover the same job, the skill's overlap table says which to use. Agents also load the skill on their own when a project starts or when they're choosing between skills.
 
@@ -99,11 +99,11 @@ Where BMAD and a global skill cover the same job, the skill's overlap table says
 | `thermo-nuclear-review` | pstack | Deep security and correctness audit of a branch |
 | `create-verification-skill` | pstack | Generating a project `verify` skill that drives the real app |
 | `how` | pstack | "How does X work" walkthroughs |
-| `ketchup` | pstack | "Catch me up" after time away from a session |
+| `ketchup` | pstack | What changed in this chat since your last message |
 | `bro` | pstack | Restating the last reply in plain words, no jargon |
 | `diagnosing-bugs` | Matt Pocock | Hard bugs and perf regressions |
 | `tdd` | Matt Pocock | Test-first work |
-| `grilling`, `grill-me` | Matt Pocock | Stress-testing a plan |
+| `grilling` | Matt Pocock | Stress-testing a plan |
 | `pr` | Matt Pocock | Writing PR descriptions |
 | `wizard` | Matt Pocock | Interactive scripts for steps only a human can do (dashboards, secrets) |
 | `prototype` | Matt Pocock | Throwaway sketches to settle a design question |
@@ -118,4 +118,7 @@ Where BMAD and a global skill cover the same job, the skill's overlap table says
 | `babysit-pr` | tstack | Watching a PR through CI and review bots, and fixing real findings |
 | `modernize` | tstack | Rebasing an old PR, or deciding it should be reworked or closed |
 | `leaving-pr-comments` | tstack | Formatting comments an agent posts on your behalf |
+| `council` | tstack | Review by models from other providers in rounds: one reviewer by default, three with scores for risky changes. Merges tstack's `council` and `sol-loop` |
+| `takeover` | tstack | Finishing another agent's PR, branch or thread while keeping its authors' credit |
+| `catch-up` | tstack | Reopening a thread left for days: drop it, or rebase it and say what's left |
 | `full-stop` | tstack | Taking a change to a ready PR and stopping before merge |
