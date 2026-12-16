@@ -101,7 +101,8 @@ repo's testing bar (do not add a test by default for every review-round fix).
 Decline the rest with a written reason (citing the repo's testing bar when
 declining test asks), and list them as follow-ups: unneeded tests, guards for
 edge cases that do not matter, extra integration or compatibility, and small
-performance costs. Prefer the fix that deletes or narrows code.
+performance costs. Prefer the fix that deletes or narrows code. If review
+fixes start growing the PR meaningfully, stop and check with the user.
 
 ## Base branch and merging
 
