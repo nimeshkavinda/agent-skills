@@ -121,5 +121,5 @@ Where BMAD and a global skill cover the same job, the skill's overlap table says
 | [`leaving-pr-comments`](skills/leaving-pr-comments/SKILL.md) | tstack | Formatting comments an agent posts on your behalf |
 | [`council`](skills/council/SKILL.md) | tstack | Review by models from other providers in rounds: one reviewer by default, three with scores for risky changes. Merges tstack's `council` and `sol-loop` |
 | [`takeover`](skills/takeover/SKILL.md) | tstack | Finishing another agent's PR, branch or thread while keeping its authors' credit |
-| [`catch-up`](skills/catch-up/SKILL.md) | tstack | Reviewing an old thread and recommending whether to drop or continue it |
+| [`catch-up`](skills/catch-up/SKILL.md) | tstack | Reopening a thread left for days: drop it, or rebase it and say what's left |
 | [`full-stop`](skills/full-stop/SKILL.md) | tstack | Taking a change to a ready PR and stopping before merge |
