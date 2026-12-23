@@ -9,13 +9,17 @@ Providers (Supabase, Vercel, Sentry and so on) come from catalog.json. They are
 only suggested, with the command that installs each one. Nothing from a
 provider is installed by this script. Safe to rerun.
 
-Usage: project.py [PROJECT_DIR] [--add PACK] [--remove PACK] [--dry-run]
+--worktrees adds a git post-checkout hook that runs this script in every new
+worktree, because git doesn't carry the links there.
+
+Usage: project.py [PROJECT_DIR] [--add PACK] [--remove PACK] [--worktrees] [--dry-run]
 """
 import argparse
 import fnmatch
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tomllib
@@ -30,6 +34,19 @@ MAX_DEPTH = 4
 EXCLUDE_START = "# agent-skills packs (managed by agent-skills/project.py)"
 EXCLUDE_END = "# end agent-skills packs"
 SELECTION_FILE = ".agent-packs"
+HOOK_MARK = "# agent-skills packs hook (managed by agent-skills/project.py)"
+
+
+def git(root, *args):
+    """Output of a git command in root, or None if it fails."""
+    out = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    return out.stdout.strip() if out.returncode == 0 else None
+
+
+def worktrees(root):
+    """Every checkout of this repository, the main one first."""
+    listing = git(root, "worktree", "list", "--porcelain") or ""
+    return [Path(line.removeprefix("worktree ")) for line in listing.splitlines() if line.startswith("worktree ")]
 
 
 def check_inside(root, path):
@@ -124,22 +141,28 @@ def detect(root, entries):
     return {name for name, entry in entries.items() if matches(entry.get("detect", []), paths, deps)}
 
 
-def enabled_plugins(root):
-    """Plugins switched on for this project in its Claude Code settings."""
-    enabled = {}
-    for name in ("settings.json", "settings.local.json"):
-        path = root / ".claude" / name
-        if path.is_file() and not path.is_symlink():
-            try:
-                enabled.update(json.loads(path.read_text()).get("enabledPlugins", {}))
-            except (OSError, ValueError):
-                pass
-    return {plugin for plugin, on in enabled.items() if on}
+def loaded_plugins(root):
+    """Plugins Claude Code loads in this folder.
+
+    Settings files alone can't tell: a plugin can be enabled there but not
+    installed, or be on in a worktree that has no settings file of its own.
+    """
+    try:
+        out = subprocess.run(["claude", "plugin", "list", "--json"], cwd=root, capture_output=True, text=True, timeout=60)
+        plugins = json.loads(out.stdout)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        print("  could not run 'claude plugin list', so plugins already on are not marked")
+        return set()
+    return {p["id"] for p in plugins if p.get("enabled") and not p.get("errors")}
 
 
 def read_selection(root):
     added, removed = set(), set()
     path = check_inside(root, root / SELECTION_FILE)
+    if not path.exists():
+        # A new worktree starts with the main checkout's choices.
+        main = next(iter(worktrees(root)), root)
+        path = check_inside(main, main / SELECTION_FILE)
     if path.exists():
         for line in path.read_text().splitlines():
             line = line.strip()
@@ -200,25 +223,57 @@ def link_skills(root, active, packs, dry):
 
 
 def update_exclude(root, paths, dry):
-    out = subprocess.run(["git", "-C", str(root), "rev-parse", "--git-path", "info/exclude"], capture_output=True, text=True)
-    if out.returncode != 0:
+    out = git(root, "rev-parse", "--git-path", "info/exclude")
+    if out is None:
         print("  not a git repository, so nothing was added to .git/info/exclude")
         return
-    exclude = Path(out.stdout.strip())
+    exclude = Path(out)
     if not exclude.is_absolute():
         exclude = root / exclude
     if exclude.is_symlink():
         sys.exit(f"Refusing to use {exclude}: it is a symlink. Remove it and rerun.")
     text = exclude.read_text() if exclude.exists() else ""
+    entries = {"/" + p.relative_to(root).as_posix() for p in paths}
     if EXCLUDE_START in text:
         head, _, rest = text.partition(EXCLUDE_START)
-        _, _, tail = rest.partition(EXCLUDE_END)
+        old, _, tail = rest.partition(EXCLUDE_END)
+        # Worktrees share this file, so keep entries another worktree still uses.
+        others = [w for w in worktrees(root) if w != root]
+        entries |= {e for e in old.split("\n") if e and any(os.path.lexists(f"{w}{e}") for w in others)}
         text = head.rstrip("\n") + ("\n" if head.strip() else "") + tail.lstrip("\n")
-    block = [EXCLUDE_START] + sorted("/" + p.relative_to(root).as_posix() for p in paths) + [EXCLUDE_END]
+    block = [EXCLUDE_START] + sorted(entries) + [EXCLUDE_END]
     text = text.rstrip("\n") + ("\n" if text.strip() else "") + "\n".join(block) + "\n"
     if not dry:
         exclude.parent.mkdir(parents=True, exist_ok=True)
         exclude.write_text(text)
+
+
+def install_hook(root, dry):
+    """Link packs in every new worktree through git's post-checkout hook."""
+    if git(root, "config", "core.hooksPath"):
+        print("  no hook added: this repo sets core.hooksPath. Run project.py from its worktree setup instead")
+        return
+    out = git(root, "rev-parse", "--git-path", "hooks/post-checkout")
+    if out is None:
+        print("  no hook added: not a git repository")
+        return
+    hook = root / out
+    if hook.is_symlink() or (hook.exists() and HOOK_MARK not in hook.read_text()):
+        print(f"  no hook added: {hook} already exists and is not ours")
+        return
+    print(f"  hook {hook}: links packs in new worktrees")
+    if dry:
+        return
+    hook.parent.mkdir(parents=True, exist_ok=True)
+    hook.write_text(f"""#!/bin/sh
+{HOOK_MARK}
+# The old commit is all zeros when git creates a worktree. Skip ordinary checkouts.
+case "$1" in *[!0]*) exit 0 ;; esac
+{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))} --links-only . >/dev/null ||
+  echo "agent-skills: could not link packs in this worktree" >&2
+exit 0
+""")
+    hook.chmod(0o755)
 
 
 def print_suggestions(root, providers):
@@ -226,7 +281,7 @@ def print_suggestions(root, providers):
     if not found:
         print("  suggested: none")
         return
-    on = enabled_plugins(root)
+    on = loaded_plugins(root)
     print("  suggested (not installed by this script):")
     for name in found:
         entry = providers[name]
@@ -238,7 +293,7 @@ def print_suggestions(root, providers):
             else:
                 print(f"      plugin  claude plugin install {plugin} --scope local")
         if "skills" in entry:
-            print(f"      skills  npx skills add {entry['skills']}")
+            print(f"      skills  npx skills add {entry['skills']} -p -a <agent> -y -s <names>")
 
 
 def main():
@@ -246,13 +301,15 @@ def main():
     parser.add_argument("project", nargs="?", default=".")
     parser.add_argument("--add", action="append", default=[], metavar="PACK")
     parser.add_argument("--remove", action="append", default=[], metavar="PACK")
+    parser.add_argument("--worktrees", action="store_true", help="add a git hook that links packs in each new worktree")
+    parser.add_argument("--links-only", action="store_true", help="skip provider suggestions (used by the hook)")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
     root = Path(args.project).resolve()
-    top = subprocess.run(["git", "-C", str(root), "rev-parse", "--show-toplevel"], capture_output=True, text=True)
-    if top.returncode == 0:
-        root = Path(top.stdout.strip())
+    top = git(root, "rev-parse", "--show-toplevel")
+    if top is not None:
+        root = Path(top)
     if root == REPO:
         sys.exit("Run this against a project, not the agent-skills repo itself.")
 
@@ -282,7 +339,10 @@ def main():
         write_selection(root, added, removed, args.dry_run)
         managed.append(root / SELECTION_FILE)
     update_exclude(root, managed, args.dry_run)
-    print_suggestions(root, providers)
+    if args.worktrees:
+        install_hook(root, args.dry_run)
+    if not args.links_only:
+        print_suggestions(root, providers)
     print("Dry run only. Nothing changed." if args.dry_run else "Done.")
 
 

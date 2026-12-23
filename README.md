@@ -58,14 +58,16 @@ It needs Python 3.11 or later. It reads `package.json`, `requirements*.txt` and 
   suggested (not installed by this script):
     supabase: Supabase database, auth, storage and edge functions
       plugin  claude plugin install supabase@claude-plugins-official --scope local
-      skills  npx skills add supabase/agent-skills
+      skills  npx skills add supabase/agent-skills -p -a <agent> -y -s <names>
 ```
 
-`--scope local` turns the plugin on for that project only. Use the `npx skills` line for agents other than Claude Code.
+`--scope local` turns the plugin on for that project only, in all of its git worktrees but not in a separate clone. Use the `npx skills` line for agents other than Claude Code. `npx skills add <repo> --list` shows the skill names.
 
-Or ask your agent to set the project up. The `project-tooling` skill runs the script, looks for providers the catalog misses with `find-skills`, and installs what you choose.
+Git doesn't carry pack links into new worktrees. `./project.py path/to/my-app --worktrees` adds a `post-checkout` hook to the project's `.git/hooks` that links them whenever `git worktree add` runs. `claude --worktree` skips that hook. The script leaves an existing `post-checkout` hook or a custom `core.hooksPath` alone and says so.
 
-Turn a pack on or off by hand with `--add typescript` or `--remove typescript`. The choice is saved in the project's `.agent-packs` file, which is also excluded from git. Rerun after pulling this repo or changing a project's dependencies. A skill the project already ships itself is left alone.
+Or ask your agent to set the project up. The `project-tooling` skill runs the script, looks for providers the catalog misses with `find-skills`, and installs what you choose. In a project with no code yet, it takes the stack from the architecture document.
+
+Turn a pack on or off by hand with `--add typescript` or `--remove typescript`. The choice is saved in the project's `.agent-packs` file, which is also excluded from git. A new worktree starts with the main checkout's choices. Rerun after pulling this repo or changing a project's dependencies. A skill the project already ships itself is left alone.
 
 To add a provider, add an entry to `catalog.json` with a `description`, `detect` rules (`{"dependency": "name"}` or `{"file": "path"}`, both accept `*`), and a `plugin` id, a `skills` repo, or both. To add a language pack, create `packs/<name>/pack.json` with a `description` and `detect` rules, plus `skills/`.
 
