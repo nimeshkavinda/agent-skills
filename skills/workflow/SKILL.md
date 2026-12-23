@@ -90,7 +90,7 @@ The plan lives in the conversation, not in planning documents, so what's worth k
 
 - `handoff` before a long session ends. The next one starts from the handoff doc and BMAD's sprint status file.
 - `ketchup` when the operator comes back to a thread that kept working. It only reports.
-- `catch-up` when a thread sat for days. It checks whether the work still matters, then recommends whether to drop or continue it. It acts only with explicit approval.
+- `catch-up` when a thread sat for days. It checks whether the work still matters, then drops it or rebases it.
 - `takeover` when another agent, such as a Codex or Antigravity thread, left work to finish.
 - `bro` when the operator says a reply is too dense.
 - `unslop` on all prose for people. Run it by name on PRDs and READMEs others will read.
